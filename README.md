@@ -2,7 +2,7 @@
 
 A concept website for a global trading firm: multi-asset execution, a live terminal preview, analytics, a security model and published pricing.
 
-**Kestrel is a fictional company.** Every price, figure, office, licence and policy on the site is a simulated example. Nothing is an offer, a solicitation or financial advice, and the site processes no money.
+**Kestrel is a fictional company.** Market prices are live from public feeds, read server-side through `api/quotes.js` (Yahoo Finance, with CNBC and CoinGecko as fallbacks) and `api/candles.js` for the terminal chart. Everything else — the firm, offices, licences, policies, figures and every fill — is an illustrative example. Nothing is an offer, a solicitation or financial advice, and the site processes no money.
 
 - Live (GitHub Pages): https://rosie-builds.github.io/kestrel-markets/
 - Live (Vercel): https://kestrel-markets-rust.vercel.app/
@@ -12,9 +12,9 @@ A concept website for a global trading firm: multi-asset execution, a live termi
 ## What is in it
 
 - **Hero** with one clear sentence, animated counters and a live terminal card.
-- **Simulated price ticker** across equities, FX, commodities, crypto and indices — labelled as simulated everywhere it appears.
+- **Live price ticker** across equities, FX, commodities, crypto and indices, refreshed once a minute with its source and last update time shown. If every feed fails the site falls back to clearly-labelled simulated data rather than passing a made-up number off as real.
 - **Markets section** with five asset tabs, price cards, 24h change and session sparklines.
-- **Platform preview**: interactive terminal mock with a candlestick chart, watchlist, order ticket and a positions table. Placing an order records a simulated fill in the browser only.
+- **Platform preview**: interactive terminal with live candles (candle/line toggle), watchlist, order ticket and positions table. Placing an order records a simulated fill in the browser only.
 - **Global coverage** band with live clocks for four concept desks.
 - **Tools & analytics**: charting, execution API sample, risk engine, market data, backtesting, research.
 - **Security & protection**: the control set a firm at this scale would run, written as a design brief rather than a claim.
