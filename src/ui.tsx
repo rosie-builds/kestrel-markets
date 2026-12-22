@@ -224,6 +224,38 @@ export function Sparkline({
   )
 }
 
+/* ---------- day range bar (when the feed has no intraday series) ---------- */
+export function DayRange({
+  low,
+  high,
+  price,
+  positive = true,
+  width = 230,
+  height = 48,
+}: {
+  low: number
+  high: number
+  price: number
+  positive?: boolean
+  width?: number
+  height?: number
+}) {
+  const span = high - low || Math.abs(high) * 0.01 || 1
+  const pos = Math.min(1, Math.max(0, (price - low) / span))
+  const padX = 10
+  const y = height / 2 - 4
+  const x = padX + pos * (width - padX * 2)
+  const stroke = positive ? 'var(--pos)' : 'var(--neg)'
+  return (
+    <svg className="dayrange" viewBox={`0 0 ${width} ${height}`} width={width} height={height} aria-hidden="true">
+      <line x1={padX} x2={width - padX} y1={y} y2={y} className="dr-track" />
+      <line x1={padX} x2={x} y1={y} y2={y} className="dr-fill" stroke={stroke} />
+      <circle cx={x} cy={y} r="3.4" fill={stroke} />
+      <circle cx={x} cy={y} r="7" fill={stroke} opacity="0.15" />
+    </svg>
+  )
+}
+
 /* ---------- smooth area chart (hero) ---------- */
 export function AreaChart({
   values,

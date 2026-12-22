@@ -138,10 +138,12 @@ async function fromCnbc() {
     if (price === null) continue
     const prev = num(row.previous_day_closing)
     const open = num(row.open)
+    const dayLow = num(row.low)
+    const dayHigh = num(row.high)
     const changePct = num(row.change_pct) ?? (prev ? ((price - prev) / prev) * 100 : 0)
     // CNBC has no intraday series on this endpoint: keep the two real prints we do have.
     const series = open !== null ? [open, price] : []
-    quotes[key] = { price, changePct, prevClose: prev, series }
+    quotes[key] = { price, changePct, prevClose: prev, series, low: dayLow, high: dayHigh }
   }
   return { source: 'CNBC', quotes }
 }

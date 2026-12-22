@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ASSETS, CLASS_ORDER, AssetClass, fmtPct, fmtPrice } from '../data'
 import { useI18n } from '../i18n'
 import { useMarket } from '../market'
-import { DataBadge, SectionHead, Sparkline } from '../ui'
+import { DataBadge, DayRange, SectionHead, Sparkline } from '../ui'
 
 export function Assets() {
   const { t, lang } = useI18n()
@@ -53,7 +53,13 @@ export function Assets() {
                 </header>
                 <div className="ac-price">{fmtPrice(q.price, a.digits)}</div>
                 <div className="ac-spark">
-                  <Sparkline values={q.series} positive={pos} id={`a-${a.seed}`} width={230} height={48} />
+                  {q.series.length >= 6 ? (
+                    <Sparkline values={q.series} positive={pos} id={`a-${a.seed}`} width={230} height={48} />
+                  ) : typeof q.low === 'number' && typeof q.high === 'number' && q.high > q.low ? (
+                    <DayRange low={q.low} high={q.high} price={q.price} positive={pos} width={230} height={48} />
+                  ) : (
+                    <Sparkline values={q.series} positive={pos} id={`a-${a.seed}`} width={230} height={48} animate={false} />
+                  )}
                 </div>
                 <footer className="ac-foot">
                   <span>

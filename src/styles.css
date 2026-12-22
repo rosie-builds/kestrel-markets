@@ -1551,3 +1551,8 @@ input:focus-visible {
   .tf-row button { padding: 4px 5px; font-size: 9px; }
   .ticker-label .tl-text { max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+
+/* ---- day range bar ---- */
+.dayrange { display: block; width: 100%; height: auto; }
+.dr-track { stroke: var(--line-strong); stroke-width: 3; stroke-linecap: round; }
+.dr-fill { stroke-width: 3; stroke-linecap: round; opacity: 0.55; }

@@ -8,6 +8,8 @@ export interface Quote {
   change: number
   dir: 1 | -1 | 0
   series: number[]
+  low?: number | null
+  high?: number | null
 }
 
 interface MarketValue {
@@ -83,6 +85,8 @@ export function MarketProvider({ children }: { children: React.ReactNode }) {
             change: typeof q.changePct === 'number' ? q.changePct : prev[a.symbol]?.change ?? 0,
             dir: q.price > before ? 1 : q.price < before ? -1 : 0,
             series: Array.isArray(q.series) && q.series.length >= 2 ? q.series : prev[a.symbol]?.series ?? sparkFor(a, 40),
+            low: typeof q.low === 'number' ? q.low : prev[a.symbol]?.low ?? null,
+            high: typeof q.high === 'number' ? q.high : prev[a.symbol]?.high ?? null,
           }
         }
         return next
