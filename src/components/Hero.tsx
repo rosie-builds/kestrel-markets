@@ -1,7 +1,7 @@
 import { ASSETS, fmtPct, fmtPrice } from '../data'
 import { useI18n } from '../i18n'
 import { useMarket } from '../market'
-import { AreaChart, Icon, Reveal, Sparkline } from '../ui'
+import { AreaChart, DayRange, Icon, Reveal, Sparkline } from '../ui'
 
 const btc = ASSETS.find((a) => a.symbol === 'BTC/USD')!
 const strip = [ASSETS[0], ASSETS[6], ASSETS[11], ASSETS[16]]
@@ -85,7 +85,13 @@ export function Hero() {
                 return (
                   <div className="term-row" key={a.symbol}>
                     <span className="term-sym">{a.symbol}</span>
-                    <Sparkline values={qq.series.slice(-28)} positive={pos} id={`h-${a.seed}`} width={78} height={26} />
+                    {qq.series.length >= 6 ? (
+                      <Sparkline values={qq.series.slice(-28)} positive={pos} id={`h-${a.seed}`} width={78} height={26} />
+                    ) : typeof qq.low === 'number' && typeof qq.high === 'number' && qq.high > qq.low ? (
+                      <DayRange low={qq.low} high={qq.high} price={qq.price} positive={pos} width={78} height={26} />
+                    ) : (
+                      <span />
+                    )}
                     <span className="term-price-sm">{fmtPrice(qq.price, a.digits)}</span>
                     <span className={`term-pct ${pos ? 'pos' : 'neg'}`}>{fmtPct(qq.change)}</span>
                   </div>
