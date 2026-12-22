@@ -29,7 +29,7 @@ const en = {
     eyebrow: 'Multi-asset trading infrastructure',
     h1a: 'Trade global markets with',
     h1b: 'institutional-grade execution.',
-    sub: 'One desk for equities, FX, commodities, crypto and indices — with the same execution stack behind a first ticket or a millionth. Market prices are live from Yahoo Finance; the firm, its desks and every fill on this page are a concept.',
+    sub: 'One desk for equities, FX, commodities, crypto and indices — with the same execution stack behind a first ticket or a millionth. Market prices are live from a public feed, with the source and update time shown next to them. The firm, its desks and every fill on this page are a concept.',
     cta1: 'Open a demo account',
     cta2: 'See the platform',
     note: 'Concept site · no live orders · no accounts created',
@@ -56,7 +56,7 @@ const en = {
   assets: {
     eyebrow: 'Markets',
     h2: 'Five asset classes, one margin account.',
-    sub: 'Equities, FX, commodities, crypto and indices priced from a single book. Quotes below are live from Yahoo Finance and refresh once a minute.',
+    sub: 'Equities, FX, commodities, crypto and indices priced from a single book. Quotes below are live from a public market feed and refresh once a minute.',
     tabs: { equities: 'Equities', fx: 'FX', commodities: 'Commodities', crypto: 'Crypto', indices: 'Indices' },
     colSymbol: 'Instrument',
     colPrice: 'Last',
@@ -64,7 +64,7 @@ const en = {
     colSpread: 'Spread',
     colTrend: 'Session trend',
     note: 'Simulated quotes — the price feed is unreachable right now. No order can be placed from this page.',
-    noteLive: 'Live prices from Yahoo Finance, refreshed once a minute. No order can be placed from this page.',
+    noteLive: 'Live prices from a public market feed, refreshed once a minute. No order can be placed from this page.',
   },
   platform: {
     eyebrow: 'The platform',
@@ -91,7 +91,7 @@ const en = {
     tf: ['1m', '5m', '15m', '1H', '4H', '1D'],
     chartType: { label: 'Chart type', candles: 'Candles', line: 'Line' },
     note: 'Simulated prices and fills — the live feed is unreachable right now.',
-    noteLive: 'Chart prices are live from Yahoo Finance; fills are simulated in the browser.',
+    noteLive: 'Chart prices are live from a public market feed; fills are simulated in the browser.',
     chartSim: 'Chart: simulated fallback',
   },
   desk: {
@@ -227,7 +227,7 @@ const ar: typeof en = {
     eyebrow: 'بنية تداول متعددة الأصول',
     h1a: 'تداول الأسواق العالمية',
     h1b: 'بتنفيذ بمستوى المؤسسات',
-    sub: 'مكتب واحد للأسهم والفوركس والسلع والكريبتو والمؤشرات، بنفس محرك التنفيذ لأول أمر أو للمليون. أسعار السوق حقيقية من Yahoo Finance، لكن الشركة ومكاتبها وكل تنفيذ في الصفحة نموذج توضيحي.',
+    sub: 'مكتب واحد للأسهم والفوركس والسلع والكريبتو والمؤشرات، بنفس محرك التنفيذ لأول أمر أو للمليون. أسعار السوق حقيقية من مصدر عام، والمصدر ووقت آخر تحديث ظاهرين جانب الأسعار. لكن الشركة ومكاتبها وكل تنفيذ في الصفحة نموذج توضيحي.',
     cta1: 'افتح حساب تجريبي',
     cta2: 'شوف المنصة',
     note: 'موقع نموذجي · مفيش أوامر حقيقية · مفيش حسابات بتتفتح',
@@ -254,7 +254,7 @@ const ar: typeof en = {
   assets: {
     eyebrow: 'الأسواق',
     h2: 'خمس فئات أصول، حساب هامش واحد.',
-    sub: 'أسهم وفوركس وسلع وكريبتو ومؤشرات من دفتر واحد. الأسعار تحت حقيقية من Yahoo Finance وبتتحدّث كل دقيقة.',
+    sub: 'أسهم وفوركس وسلع وكريبتو ومؤشرات من دفتر واحد. الأسعار تحت حقيقية من مصدر عام للسوق وبتتحدّث كل دقيقة.',
     tabs: { equities: 'الأسهم', fx: 'الفوركس', commodities: 'السلع', crypto: 'الكريبتو', indices: 'المؤشرات' },
     colSymbol: 'الأداة',
     colPrice: 'آخر سعر',
@@ -262,7 +262,7 @@ const ar: typeof en = {
     colSpread: 'الفرق',
     colTrend: 'حركة الجلسة',
     note: 'أسعار محاكاة — مصدر الأسعار مش متاح دلوقتي. مفيش أوامر ممكن تتنفذ من الصفحة دي.',
-    noteLive: 'أسعار حقيقية من Yahoo Finance بتتحدّث كل دقيقة. مفيش أوامر ممكن تتنفذ من الصفحة دي.',
+    noteLive: 'أسعار حقيقية من مصدر عام للسوق بتتحدّث كل دقيقة. مفيش أوامر ممكن تتنفذ من الصفحة دي.',
   },
   platform: {
     eyebrow: 'المنصة',
@@ -289,7 +289,7 @@ const ar: typeof en = {
     tf: ['١د', '٥د', '١٥د', 'س', '٤س', 'يوم'],
     chartType: { label: 'نوع الشارت', candles: 'شموع', line: 'خط' },
     note: 'الأسعار والتنفيذ محاكاة — مصدر الأسعار مش متاح دلوقتي.',
-    noteLive: 'أسعار الشارت حقيقية من Yahoo Finance، والتنفيذ محاكاة في المتصفح.',
+    noteLive: 'أسعار الشارت حقيقية من مصدر عام للسوق، والتنفيذ محاكاة في المتصفح.',
     chartSim: 'الشارت: محاكاة (المصدر مش متاح)',
   },
   desk: {

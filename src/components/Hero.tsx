@@ -8,10 +8,11 @@ const strip = [ASSETS[0], ASSETS[6], ASSETS[11], ASSETS[16]]
 
 export function Hero() {
   const { t } = useI18n()
-  const { quotes, status } = useMarket()
+  const { quotes, status, source } = useMarket()
   const q = quotes['BTC/USD']
   const up = q.change >= 0
   const live = status === 'live'
+  const heroSeries = q.series.length > 44 ? q.series.filter((_, i) => i % Math.ceil(q.series.length / 40) === 0) : q.series
 
   return (
     <section className="hero" id="top">
@@ -75,7 +76,7 @@ export function Hero() {
               <span className="term-sub">{t.hero.card.sub}</span>
             </div>
             <div className="term-chart">
-              <AreaChart values={q.series} width={560} height={210} positive={up} id="hero" />
+              <AreaChart values={heroSeries} width={560} height={210} positive={up} id="hero" />
             </div>
             <div className="term-list">
               {strip.map((a) => {
@@ -107,7 +108,7 @@ export function Hero() {
               <Icon name="bolt" size={16} />
             </div>
             <div>
-              <strong>{live ? t.hero.floatLive : t.hero.floatSim}</strong>
+              <strong>{live ? `${t.strip.liveShort} · ${source}` : t.hero.floatSim}</strong>
               <span>{t.hero.floatNote}</span>
             </div>
           </div>

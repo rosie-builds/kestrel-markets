@@ -61,7 +61,7 @@ const CNBC = {
   UKX: '.FTSE',
 }
 
-const COINGECKO = { 'SOL/USD': 'solana', 'XRP/USD': 'ripple' }
+const COINGECKO = { 'BTC/USD': 'bitcoin', 'ETH/USD': 'ethereum', 'SOL/USD': 'solana', 'XRP/USD': 'ripple' }
 
 const UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
@@ -147,20 +147,29 @@ async function fromCnbc() {
 }
 
 async function addCrypto(quotes) {
-  const ids = Object.keys(COINGECKO).filter((k) => !quotes[k])
-  if (!ids.length) return 'CNBC'
+  const ids = Object.keys(COINGECKO)
   const url =
-    'https://api.coingecko.com/api/v3/simple/price?ids=' +
+    'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=' +
     encodeURIComponent(ids.map((k) => COINGECKO[k]).join(',')) +
-    '&vs_currencies=usd&include_24hr_change=true'
+    '&sparkline=true&price_change_percentage=24h'
   const upstream = await fetch(url, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(6000) })
   if (!upstream.ok) return 'CNBC'
-  const data = await upstream.json()
+  const rows = await upstream.json()
+  if (!Array.isArray(rows)) return 'CNBC'
+  const byId = new Map(rows.map((r) => [r.id, r]))
   let added = 0
   for (const key of ids) {
-    const row = data?.[COINGECKO[key]]
-    if (!row || typeof row.usd !== 'number') continue
-    quotes[key] = { price: row.usd, changePct: row.usd_24h_change ?? 0, prevClose: null, series: [] }
+    const row = byId.get(COINGECKO[key])
+    if (!row || typeof row.current_price !== 'number') continue
+    // Spot beats the futures contract CNBC quotes, and it carries a real 7d series.
+
+    const spark = Array.isArray(row.sparkline_in_7d?.price) ? row.sparkline_in_7d.price.slice(-60) : []
+    quotes[key] = {
+      price: row.current_price,
+      changePct: row.price_change_percentage_24h ?? 0,
+      prevClose: null,
+      series: spark,
+    }
     added++
   }
   return added ? 'CNBC + CoinGecko' : 'CNBC'
