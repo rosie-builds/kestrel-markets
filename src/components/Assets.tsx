@@ -1,0 +1,63 @@
+import { useState } from 'react'
+import { ASSETS, CLASS_ORDER, AssetClass, fmtPct, fmtPrice, sparkFor } from '../data'
+import { useI18n } from '../i18n'
+import { SectionHead, Sparkline, useLiveQuotes } from '../ui'
+
+export function Assets() {
+  const { t, lang } = useI18n()
+  const [active, setActive] = useState<AssetClass>('equities')
+  const quotes = useLiveQuotes()
+  const list = ASSETS.filter((a) => a.cls === active)
+
+  return (
+    <section className="section" id="markets">
+      <div className="container">
+        <SectionHead eyebrow={t.assets.eyebrow} title={t.assets.h2} sub={t.assets.sub} />
+
+        <div className="tabs" role="tablist" aria-label={t.assets.eyebrow}>
+          {CLASS_ORDER.map((cls) => (
+            <button
+              key={cls}
+              role="tab"
+              aria-selected={active === cls}
+              className={`tab ${active === cls ? 'on' : ''}`}
+              onClick={() => setActive(cls)}
+            >
+              {t.assets.tabs[cls]}
+              <span className="tab-count">{ASSETS.filter((a) => a.cls === cls).length}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="asset-grid">
+          {list.map((a, i) => {
+            const q = quotes[a.symbol]
+            const pos = q.change >= 0
+            return (
+              <article className={`asset-card ${q.dir === 1 ? 'flash-up' : q.dir === -1 ? 'flash-down' : ''}`} key={a.symbol} style={{ animationDelay: `${i * 40}ms` }}>
+                <header className="ac-head">
+                  <div className="ac-id">
+                    <span className="ac-sym">{a.symbol}</span>
+                    <span className="ac-name">{lang === 'ar' ? a.nameAr : a.name}</span>
+                  </div>
+                  <span className={`chg ${pos ? 'pos' : 'neg'}`}>{fmtPct(q.change)}</span>
+                </header>
+                <div className="ac-price">{fmtPrice(q.price, a.digits)}</div>
+                <div className="ac-spark">
+                  <Sparkline values={sparkFor(a, 40)} positive={pos} id={`a-${a.seed}`} width={230} height={48} />
+                </div>
+                <footer className="ac-foot">
+                  <span>
+                    {t.assets.colSpread} <strong>{a.spread}</strong>
+                  </span>
+                  <span className="muted">{t.strip.simulated}</span>
+                </footer>
+              </article>
+            )
+          })}
+        </div>
+        <p className="foot-note">{t.assets.note}</p>
+      </div>
+    </section>
+  )
+}
