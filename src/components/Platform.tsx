@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react'
-import { ASSETS, candlesFor, fmtPct, fmtPrice } from '../data'
+import { useState } from 'react'
+import { ASSETS, fmtPct, fmtPrice } from '../data'
 import { useI18n } from '../i18n'
-import { CandleChart, Icon, SectionHead, useLiveQuotes } from '../ui'
+import { useCandles, useMarket } from '../market'
+import { CandleChart, Icon, SectionHead } from '../ui'
 
 const btc = ASSETS.find((a) => a.symbol === 'BTC/USD')!
 const watch = [ASSETS[16], ASSETS[17], ASSETS[0], ASSETS[6], ASSETS[11], ASSETS[21]]
@@ -16,16 +17,26 @@ interface Pos {
 
 export function Platform() {
   const { t, lang } = useI18n()
-  const quotes = useLiveQuotes()
+  const { quotes, status, source, updatedAt } = useMarket()
   const [tf, setTf] = useState(3)
+  const [mode, setMode] = useState<'candles' | 'line'>('candles')
   const [side, setSide] = useState<'buy' | 'sell'>('buy')
   const [size, setSize] = useState('0.50')
   const [positions, setPositions] = useState<Pos[]>([])
   const [toast, setToast] = useState(false)
 
-  const data = useMemo(() => candlesFor(41 + tf * 17, btc.price, btc.vol * (0.4 + tf * 0.08), 60, 0.0008), [tf])
   const q = quotes['BTC/USD']
   const up = q.change >= 0
+  const { candles, live: candlesLive } = useCandles('BTC-USD', tf, q.price, btc.vol)
+  const data = candles ?? []
+  const last = data[data.length - 1]
+  const time = updatedAt
+    ? new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      }).format(new Date(updatedAt))
+    : ''
 
   const place = () => {
     const n = Number(size) || 0
@@ -41,6 +52,8 @@ export function Platform() {
     const diff = p.side === 'buy' ? mark - p.entry : p.entry - mark
     return (diff / p.entry) * p.size * p.entry
   }
+
+  const feedLive = status === 'live' && candlesLive
 
   return (
     <section className="section platform-section" id="platform">
@@ -58,7 +71,15 @@ export function Platform() {
             </div>
             <div className="ttb-right">
               <span className="chip">{t.platform.badge}</span>
-              <span className="chip chip-quiet">{t.strip.simulated}</span>
+              {status === 'live' ? (
+                <span className="chip chip-live" title={`${t.strip.source}: ${source}`}>
+                  {t.strip.liveShort} · {source} · {time}
+                </span>
+              ) : (
+                <span className="chip chip-sim" title={t.strip.offline}>
+                  {t.strip.simShort}
+                </span>
+              )}
             </div>
           </div>
 
@@ -88,27 +109,62 @@ export function Platform() {
                 <span>
                   {t.platform.chart} <span className="muted">· {btc.symbol}</span>
                 </span>
-                <div className="tf-row" role="group" aria-label="Timeframe">
-                  {t.platform.tf.map((label, i) => (
-                    <button key={label} className={tf === i ? 'on' : ''} onClick={() => setTf(i)}>
-                      {label}
+                <div className="chart-controls">
+                  <div className="type-toggle" role="group" aria-label={t.platform.chartType.label}>
+                    <button
+                      className={mode === 'candles' ? 'on' : ''}
+                      onClick={() => setMode('candles')}
+                      aria-pressed={mode === 'candles'}
+                    >
+                      {t.platform.chartType.candles}
                     </button>
-                  ))}
+                    <button
+                      className={mode === 'line' ? 'on' : ''}
+                      onClick={() => setMode('line')}
+                      aria-pressed={mode === 'line'}
+                    >
+                      {t.platform.chartType.line}
+                    </button>
+                  </div>
+                  <div className="tf-row" role="group" aria-label="Timeframe">
+                    {t.platform.tf.map((label, i) => (
+                      <button key={label} className={tf === i ? 'on' : ''} onClick={() => setTf(i)}>
+                        {label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
               <div className="chart-price">
                 <span className="cp-value">${fmtPrice(q.price, 0)}</span>
                 <span className={`cp-chg ${up ? 'pos' : 'neg'}`}>{fmtPct(q.change)}</span>
-                <span className="cp-meta">O {fmtPrice(data[data.length - 1].o, 0)} · H {fmtPrice(data[data.length - 1].h, 0)} · L {fmtPrice(data[data.length - 1].l, 0)}</span>
+                {last && (
+                  <span className="cp-meta">
+                    O {fmtPrice(last.o, 0)} · H {fmtPrice(last.h, 0)} · L {fmtPrice(last.l, 0)}
+                  </span>
+                )}
               </div>
               <div className="chart-canvas">
-                <CandleChart data={data} width={760} height={300} animateKey={`p-${tf}`} />
+                <CandleChart data={data} width={760} height={300} animateKey={`p-${tf}-${mode}`} type={mode} />
               </div>
               <div className="chart-legend">
-                <span><i className="dot-accent" />MA 9</span>
-                <span><i className="dot-up" />Up</span>
-                <span><i className="dot-down" />Down</span>
-                <span className="muted">Vol · {lang === 'ar' ? 'محاكاة' : 'simulated'}</span>
+                <span>
+                  <i className="dot-accent" />
+                  MA 9
+                </span>
+                <span>
+                  <i className="dot-up" />
+                  Up
+                </span>
+                <span>
+                  <i className="dot-down" />
+                  Down
+                </span>
+                <span className={candlesLive ? 'legend-live' : 'muted'}>
+                  {candlesLive
+                    ? `${t.strip.source}: ${source} · ${t.strip.updated} ${time}`
+                    : t.platform.chartSim}
+                </span>
               </div>
             </div>
 
@@ -192,11 +248,15 @@ export function Platform() {
                       return (
                         <tr key={p.id}>
                           <td className="mono">{p.symbol}</td>
-                          <td className={p.side === 'buy' ? 'pos' : 'neg'}>{p.side === 'buy' ? t.platform.buy : t.platform.sell}</td>
+                          <td className={p.side === 'buy' ? 'pos' : 'neg'}>
+                            {p.side === 'buy' ? t.platform.buy : t.platform.sell}
+                          </td>
                           <td className="mono">{p.size.toFixed(2)}</td>
                           <td className="mono">{fmtPrice(p.entry, 2)}</td>
                           <td className="mono">{fmtPrice(mark, 2)}</td>
-                          <td className={`mono ${pnl >= 0 ? 'pos' : 'neg'}`}>{pnl >= 0 ? '+' : '−'}${Math.abs(pnl).toFixed(2)}</td>
+                          <td className={`mono ${pnl >= 0 ? 'pos' : 'neg'}`}>
+                            {pnl >= 0 ? '+' : '−'}${Math.abs(pnl).toFixed(2)}
+                          </td>
                         </tr>
                       )
                     })}
@@ -206,7 +266,7 @@ export function Platform() {
             )}
           </div>
         </div>
-        <p className="foot-note">{t.platform.note}</p>
+        <p className="foot-note">{feedLive ? t.platform.noteLive : t.platform.note}</p>
       </div>
       {toast && <div className="toast">{t.platform.fillToast}</div>}
     </section>

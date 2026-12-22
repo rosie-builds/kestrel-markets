@@ -1,5 +1,57 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ASSETS, Candle, Asset } from './data'
+import { Candle } from './data'
+import { useI18n } from './i18n'
+import { useMarket } from './market'
+
+/* ---------- monotone cubic smoothing ---------- */
+export function smoothPath(points: [number, number][], tension = 0.9): string {
+  const n = points.length
+  if (n === 0) return ''
+  if (n === 1) return `M${points[0][0].toFixed(2)} ${points[0][1].toFixed(2)}`
+  if (n === 2) {
+    return `M${points[0][0].toFixed(2)} ${points[0][1].toFixed(2)} L${points[1][0].toFixed(2)} ${points[1][1].toFixed(2)}`
+  }
+  const dx: number[] = []
+  const slope: number[] = []
+  for (let i = 0; i < n - 1; i++) {
+    dx[i] = points[i + 1][0] - points[i][0]
+    slope[i] = dx[i] === 0 ? 0 : (points[i + 1][1] - points[i][1]) / dx[i]
+  }
+  const m: number[] = new Array(n)
+  m[0] = slope[0]
+  m[n - 1] = slope[n - 2]
+  for (let i = 1; i < n - 1; i++) {
+    if (slope[i - 1] * slope[i] <= 0) {
+      m[i] = 0
+    } else {
+      const w1 = 2 * dx[i] + dx[i - 1]
+      const w2 = dx[i] + 2 * dx[i - 1]
+      m[i] = (w1 + w2) / (w1 / slope[i - 1] + w2 / slope[i])
+    }
+  }
+  let d = `M${points[0][0].toFixed(2)} ${points[0][1].toFixed(2)}`
+  for (let i = 0; i < n - 1; i++) {
+    const [x0, y0] = points[i]
+    const [x1, y1] = points[i + 1]
+    const c1x = x0 + (dx[i] / 3) * tension
+    const c1y = y0 + (m[i] * dx[i] * tension) / 3
+    const c2x = x1 - (dx[i] / 3) * tension
+    const c2y = y1 - (m[i + 1] * dx[i] * tension) / 3
+    d += ` C${c1x.toFixed(2)} ${c1y.toFixed(2)} ${c2x.toFixed(2)} ${c2y.toFixed(2)} ${x1.toFixed(2)} ${y1.toFixed(2)}`
+  }
+  return d
+}
+
+function toPoints(values: number[], width: number, height: number, pad = 3): [number, number][] {
+  const min = Math.min(...values)
+  const max = Math.max(...values)
+  const span = max - min || 1
+  const usable = height - pad * 2
+  return values.map((v, i) => [
+    values.length > 1 ? (i / (values.length - 1)) * width : width / 2,
+    height - pad - ((v - min) / span) * usable,
+  ])
+}
 
 /* ---------- scroll reveal ---------- */
 export function Reveal({
@@ -89,10 +141,9 @@ export function Counter({
       run()
       return
     }
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && run()),
-      { threshold: 0.4 }
-    )
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && run()), {
+      threshold: 0.4,
+    })
     io.observe(el)
     return () => io.disconnect()
   }, [value, duration])
@@ -110,7 +161,7 @@ export function Counter({
   )
 }
 
-/* ---------- sparkline ---------- */
+/* ---------- sparkline (smooth, gradient, animated on update) ---------- */
 export function Sparkline({
   values,
   positive = true,
@@ -118,6 +169,7 @@ export function Sparkline({
   height = 40,
   animate = true,
   id,
+  strokeWidth = 1.7,
 }: {
   values: number[]
   positive?: boolean
@@ -125,31 +177,110 @@ export function Sparkline({
   height?: number
   animate?: boolean
   id: string
+  strokeWidth?: number
 }) {
-  const { line, area } = useMemo(() => {
-    const min = Math.min(...values)
-    const max = Math.max(...values)
-    const span = max - min || 1
-    const pts = values.map((v, i) => {
-      const x = (i / (values.length - 1)) * width
-      const y = height - 3 - ((v - min) / span) * (height - 6)
-      return [x, y]
-    })
-    const d = pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(2)} ${y.toFixed(2)}`).join(' ')
-    return { line: d, area: `${d} L${width} ${height} L0 ${height} Z` }
-  }, [values, width, height])
+  const safe = values.length > 1 ? values : [values[0] ?? 0, values[0] ?? 0]
+  const { line, area, last } = useMemo(() => {
+    const pts = toPoints(safe, width, height, 3)
+    const d = smoothPath(pts)
+    const first = pts[0]
+    const end = pts[pts.length - 1]
+    return {
+      line: d,
+      area: `${d} L${end[0].toFixed(2)} ${height} L${first[0].toFixed(2)} ${height} Z`,
+      last: end,
+    }
+  }, [safe, width, height])
 
   const stroke = positive ? 'var(--pos)' : 'var(--neg)'
   return (
-    <svg className={`spark ${animate ? 'spark-anim' : ''}`} viewBox={`0 0 ${width} ${height}`} width={width} height={height} aria-hidden="true">
+    <svg
+      className={`spark ${animate ? 'spark-anim' : ''}`}
+      viewBox={`0 0 ${width} ${height}`}
+      width={width}
+      height={height}
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
       <defs>
         <linearGradient id={`sg-${id}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={stroke} stopOpacity="0.28" />
+          <stop offset="0%" stopColor={stroke} stopOpacity="0.3" />
+          <stop offset="70%" stopColor={stroke} stopOpacity="0.06" />
           <stop offset="100%" stopColor={stroke} stopOpacity="0" />
         </linearGradient>
       </defs>
-      <path d={area} fill={`url(#sg-${id})`} />
-      <path d={line} fill="none" stroke={stroke} strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" />
+      <path d={area} fill={`url(#sg-${id})`} className="spark-area" />
+      <path
+        d={line}
+        fill="none"
+        stroke={stroke}
+        strokeWidth={strokeWidth}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        className="spark-line"
+      />
+      <circle cx={last[0]} cy={last[1]} r="1.9" fill={stroke} className="spark-dot" />
+    </svg>
+  )
+}
+
+/* ---------- smooth area chart (hero) ---------- */
+export function AreaChart({
+  values,
+  width = 560,
+  height = 210,
+  positive = true,
+  id,
+  grid = 4,
+}: {
+  values: number[]
+  width?: number
+  height?: number
+  positive?: boolean
+  id: string
+  grid?: number
+}) {
+  const safe = values.length > 1 ? values : [values[0] ?? 0, values[0] ?? 0]
+  const { line, area, last, levels } = useMemo(() => {
+    const pts = toPoints(safe, width - 4, height - 18, 10)
+    const d = smoothPath(pts)
+    const first = pts[0]
+    const end = pts[pts.length - 1]
+    const min = Math.min(...safe)
+    const max = Math.max(...safe)
+    const lv = Array.from({ length: grid + 1 }, (_, i) => {
+      const t = i / grid
+      return { y: 10 + t * (height - 28), value: max - t * (max - min) }
+    })
+    return {
+      line: d,
+      area: `${d} L${end[0].toFixed(2)} ${height} L${first[0].toFixed(2)} ${height} Z`,
+      last: end,
+      levels: lv,
+    }
+  }, [safe, width, height, grid])
+
+  const stroke = positive ? 'var(--pos)' : 'var(--neg)'
+  return (
+    <svg className="areachart" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" role="img" aria-label="Price chart">
+      <defs>
+        <linearGradient id={`ag-${id}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={stroke} stopOpacity="0.34" />
+          <stop offset="55%" stopColor={stroke} stopOpacity="0.12" />
+          <stop offset="100%" stopColor={stroke} stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id={`al-${id}`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor={stroke} stopOpacity="0.75" />
+          <stop offset="100%" stopColor={stroke} stopOpacity="1" />
+        </linearGradient>
+      </defs>
+      {levels.map((l, i) => (
+        <line key={i} x1="0" x2={width} y1={l.y} y2={l.y} className="chart-grid-soft" />
+      ))}
+      <path d={area} fill={`url(#ag-${id})`} className="area-fill" />
+      <path d={line} fill="none" stroke={`url(#al-${id})`} strokeWidth="2" strokeLinecap="round" className="area-line" />
+      <circle cx={last[0]} cy={last[1]} r="3" fill={stroke} className="area-dot" />
+      <circle cx={last[0]} cy={last[1]} r="7" fill={stroke} opacity="0.16" className="area-halo" />
     </svg>
   )
 }
@@ -162,6 +293,7 @@ export function CandleChart({
   animateKey = 'a',
   showVolume = true,
   label = true,
+  type = 'candles',
 }: {
   data: Candle[]
   width?: number
@@ -169,19 +301,25 @@ export function CandleChart({
   animateKey?: string
   showVolume?: boolean
   label?: boolean
+  type?: 'candles' | 'line'
 }) {
-  const padTop = 10
-  const padBottom = showVolume ? 46 : 18
-  const padRight = label ? 54 : 6
+  const padTop = 12
+  const padBottom = showVolume ? 46 : 20
+  const padRight = label ? 56 : 8
   const plotH = height - padTop - padBottom
+  const plotW = width - padRight
+
   const min = Math.min(...data.map((d) => d.l))
   const max = Math.max(...data.map((d) => d.h))
   const span = max - min || 1
-  const step = (width - padRight) / data.length
-  const bodyW = Math.max(1.6, step * 0.56)
+  const step = plotW / data.length
+  const bodyW = Math.max(1.5, Math.min(9, step * 0.58))
 
   const y = (v: number) => padTop + (1 - (v - min) / span) * plotH
   const volMax = Math.max(...data.map((d) => d.v))
+
+  const closes = data.map((d, i) => [i * step + step / 2, y(d.c)] as [number, number])
+  const closePath = smoothPath(closes)
 
   const ma = data.map((d, i) => {
     const from = Math.max(0, i - 8)
@@ -189,51 +327,96 @@ export function CandleChart({
     const avg = slice.reduce((s, k) => s + k.c, 0) / slice.length
     return [i * step + step / 2, y(avg)] as [number, number]
   })
-  const maPath = ma.map(([x, yy], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${yy.toFixed(1)}`).join(' ')
+  const maPath = smoothPath(ma)
 
   const gridLines = [0, 0.25, 0.5, 0.75, 1]
   const last = data[data.length - 1]
+  const up = last.c >= last.o
 
   return (
-    <svg key={animateKey} className="candlechart" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" role="img" aria-label="Simulated price chart">
+    <svg
+      key={animateKey}
+      className={`candlechart ${type === 'line' ? 'is-line' : ''} ${up ? 'up' : 'down'}`}
+      viewBox={`0 0 ${width} ${height}`}
+      preserveAspectRatio="none"
+      role="img"
+      aria-label="Price chart"
+    >
+      <defs>
+        <linearGradient id="cc-area" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="var(--pos)" stopOpacity="0.26" />
+          <stop offset="100%" stopColor="var(--pos)" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="cc-vol" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="currentColor" stopOpacity="0.42" />
+          <stop offset="100%" stopColor="currentColor" stopOpacity="0.1" />
+        </linearGradient>
+      </defs>
+
       {gridLines.map((g) => (
-        <line key={g} x1="0" x2={width - padRight} y1={padTop + g * plotH} y2={padTop + g * plotH} className="chart-grid" />
+        <line key={g} x1="0" x2={plotW} y1={padTop + g * plotH} y2={padTop + g * plotH} className="chart-grid" />
       ))}
       {label &&
         gridLines.map((g) => (
-          <text key={`t${g}`} x={width - padRight + 8} y={padTop + g * plotH + 4} className="chart-axis">
+          <text key={`t${g}`} x={plotW + 10} y={padTop + g * plotH + 3.5} className="chart-axis">
             {(max - g * span).toLocaleString('en-US', { maximumFractionDigits: min < 10 ? 4 : 1 })}
           </text>
         ))}
-      {data.map((d, i) => {
-        const x = i * step + step / 2
-        const up = d.c >= d.o
-        const top = y(Math.max(d.o, d.c))
-        const bot = y(Math.min(d.o, d.c))
-        const cls = up ? 'candle-up' : 'candle-down'
-        return (
-          <g key={i} className={`candle ${cls}`} style={{ animationDelay: `${i * 9}ms` }}>
-            <line x1={x} x2={x} y1={y(d.h)} y2={y(d.l)} strokeWidth="1" />
-            <rect x={x - bodyW / 2} y={top} width={bodyW} height={Math.max(1.2, bot - top)} rx="0.8" />
-            {showVolume && (
-              <rect
-                className="candle-vol"
-                x={x - bodyW / 2}
-                y={height - 6 - (d.v / volMax) * 30}
-                width={bodyW}
-                height={(d.v / volMax) * 30}
-                rx="0.8"
-              />
-            )}
-          </g>
-        )
-      })}
-      <path d={maPath} className="ma-line" fill="none" strokeWidth="1.4" />
-      <line x1="0" x2={width - padRight} y1={y(last.c)} y2={y(last.c)} className="last-line" />
+
+      {type === 'line' ? (
+        <>
+          <path d={`${closePath} L${plotW} ${padTop + plotH} L0 ${padTop + plotH} Z`} fill="url(#cc-area)" />
+          <path d={closePath} fill="none" className="close-line" strokeWidth="2" strokeLinecap="round" />
+        </>
+      ) : (
+        data.map((d, i) => {
+          const x = i * step + step / 2
+          const rising = d.c >= d.o
+          const top = y(Math.max(d.o, d.c))
+          const bot = y(Math.min(d.o, d.c))
+          return (
+            <g key={i} className={`candle ${rising ? 'candle-up' : 'candle-down'}`} style={{ animationDelay: `${Math.min(i, 40) * 7}ms` }}>
+              <line x1={x} x2={x} y1={y(d.h)} y2={y(d.l)} strokeWidth="1" className="candle-wick" />
+              <rect x={x - bodyW / 2} y={top} width={bodyW} height={Math.max(1.4, bot - top)} rx={Math.min(2, bodyW / 2)} />
+              {showVolume && (
+                <rect
+                  className="candle-vol"
+                  x={x - bodyW / 2}
+                  y={height - 8 - (d.v / volMax) * 28}
+                  width={bodyW}
+                  height={Math.max(1, (d.v / volMax) * 28)}
+                  rx={Math.min(1.6, bodyW / 2)}
+                />
+              )}
+            </g>
+          )
+        })
+      )}
+
+      {showVolume &&
+        type === 'line' &&
+        data.map((d, i) => {
+          const x = i * step + step / 2
+          return (
+            <rect
+              key={`v${i}`}
+              className="candle-vol"
+              x={x - bodyW / 2}
+              y={height - 8 - (d.v / volMax) * 28}
+              width={bodyW}
+              height={Math.max(1, (d.v / volMax) * 28)}
+              rx={Math.min(1.6, bodyW / 2)}
+            />
+          )
+        })}
+
+      <path d={maPath} className="ma-line" fill="none" strokeWidth="1.5" strokeLinecap="round" />
+
+      <line x1="0" x2={plotW} y1={y(last.c)} y2={y(last.c)} className={`last-line ${up ? 'up' : 'down'}`} />
       {label && (
-        <g className="last-tag">
-          <rect x={width - padRight + 2} y={y(last.c) - 9} width={padRight - 4} height={18} rx="3" />
-          <text x={width - padRight + 8} y={y(last.c) + 4} className="last-tag-text">
+        <g className={`last-tag ${up ? 'up' : 'down'}`}>
+          <rect x={plotW + 4} y={y(last.c) - 9} width={padRight - 8} height={18} rx="4" />
+          <text x={plotW + 9} y={y(last.c) + 3.6} className="last-tag-text">
             {last.c.toLocaleString('en-US', { maximumFractionDigits: min < 10 ? 4 : 1 })}
           </text>
         </g>
@@ -242,38 +425,35 @@ export function CandleChart({
   )
 }
 
-/* ---------- live simulated quotes ---------- */
-export interface Quote {
-  price: number
-  change: number
-  dir: 1 | -1 | 0
-}
+/* ---------- data provenance badge ---------- */
+export function DataBadge({ compact = false }: { compact?: boolean }) {
+  const { t, lang } = useI18n()
+  const { status, source, updatedAt } = useMarket()
+  const time = updatedAt
+    ? new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+      }).format(new Date(updatedAt))
+    : ''
 
-export function useLiveQuotes(assets: Asset[] = ASSETS, intervalMs = 2400) {
-  const [quotes, setQuotes] = useState<Record<string, Quote>>(() =>
-    Object.fromEntries(assets.map((a) => [a.symbol, { price: a.price, change: a.change, dir: 0 as const }]))
+  if (status === 'live') {
+    return (
+      <span className={`data-badge live`} title={`${t.strip.source}: ${source} · ${t.strip.updated} ${time}`}>
+        <i className="live-dot" aria-hidden="true" />
+        <b>{t.strip.live}</b>
+        {!compact && <span className="db-meta">{source} · {t.strip.updated} {time}</span>}
+      </span>
+    )
+  }
+  return (
+    <span className={`data-badge sim`} title={t.strip.offline}>
+      <i className="sim-dot" aria-hidden="true" />
+      <b>{t.strip.simulated}</b>
+      {!compact && <span className="db-meta">{t.strip.offline}</span>}
+    </span>
   )
-  useEffect(() => {
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    if (reduce) return
-    let tick = 0
-    const id = window.setInterval(() => {
-      tick += 1
-      setQuotes((prev) => {
-        const next: Record<string, Quote> = {}
-        assets.forEach((a) => {
-          const cur = prev[a.symbol] ?? { price: a.price, change: a.change, dir: 0 }
-          const wobble = (Math.random() - 0.5) * 2 * a.vol * 0.55
-          const price = Math.max(a.price * 0.9, cur.price * (1 + wobble))
-          const change = a.change + ((price - a.price) / a.price) * 100
-          next[a.symbol] = { price, change, dir: wobble >= 0 ? 1 : -1 }
-        })
-        return next
-      })
-    }, intervalMs)
-    return () => window.clearInterval(id)
-  }, [assets, intervalMs])
-  return quotes
 }
 
 /* ---------- section heading ---------- */
@@ -322,7 +502,18 @@ export function Icon({ name, size = 20 }: { name: string; size?: number }) {
     close: <path d="M6 6l12 12M18 6L6 18" />,
   }
   return (
-    <svg className="icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className="icon"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       {paths[name] ?? paths.chart}
     </svg>
   )

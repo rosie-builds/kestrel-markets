@@ -1,18 +1,17 @@
-import { useState } from 'react'
-import { ASSETS, candlesFor, fmtPct, fmtPrice, sparkFor } from '../data'
+import { ASSETS, fmtPct, fmtPrice } from '../data'
 import { useI18n } from '../i18n'
-import { CandleChart, Icon, Reveal, Sparkline, useLiveQuotes } from '../ui'
+import { useMarket } from '../market'
+import { AreaChart, Icon, Reveal, Sparkline } from '../ui'
 
 const btc = ASSETS.find((a) => a.symbol === 'BTC/USD')!
 const strip = [ASSETS[0], ASSETS[6], ASSETS[11], ASSETS[16]]
 
 export function Hero() {
   const { t } = useI18n()
-  const quotes = useLiveQuotes()
-  const [tf] = useState(0)
-  const data = candlesFor(41, btc.price, btc.vol * 0.6, 46, 0.0009)
+  const { quotes, status } = useMarket()
   const q = quotes['BTC/USD']
   const up = q.change >= 0
+  const live = status === 'live'
 
   return (
     <section className="hero" id="top">
@@ -64,7 +63,9 @@ export function Hero() {
               <span className="term-title">
                 {t.hero.card.title} <span className="muted">/ {btc.symbol}</span>
               </span>
-              <span className="chip">{t.hero.card.badge}</span>
+              <span className={`chip ${live ? 'chip-live' : 'chip-quiet'}`}>
+                {live ? t.strip.liveShort : t.hero.card.badge}
+              </span>
             </div>
             <div className="term-price">
               <div>
@@ -74,7 +75,7 @@ export function Hero() {
               <span className="term-sub">{t.hero.card.sub}</span>
             </div>
             <div className="term-chart">
-              <CandleChart data={data} width={560} height={210} animateKey={`hero-${tf}`} />
+              <AreaChart values={q.series} width={560} height={210} positive={up} id="hero" />
             </div>
             <div className="term-list">
               {strip.map((a) => {
@@ -83,7 +84,7 @@ export function Hero() {
                 return (
                   <div className="term-row" key={a.symbol}>
                     <span className="term-sym">{a.symbol}</span>
-                    <Sparkline values={sparkFor(a, 28)} positive={pos} id={`h-${a.seed}`} width={78} height={26} />
+                    <Sparkline values={qq.series.slice(-28)} positive={pos} id={`h-${a.seed}`} width={78} height={26} />
                     <span className="term-price-sm">{fmtPrice(qq.price, a.digits)}</span>
                     <span className={`term-pct ${pos ? 'pos' : 'neg'}`}>{fmtPct(qq.change)}</span>
                   </div>
@@ -97,7 +98,7 @@ export function Hero() {
               <span>
                 {t.hero.card.session} <strong>24/7</strong>
               </span>
-              <span className="live-dot" aria-hidden="true" />
+              <span className={live ? 'live-dot' : 'sim-dot'} aria-hidden="true" />
             </div>
           </div>
 
@@ -106,8 +107,8 @@ export function Hero() {
               <Icon name="bolt" size={16} />
             </div>
             <div>
-              <strong>Order routed · 38 ms</strong>
-              <span>Simulated fill, no venue contacted</span>
+              <strong>{live ? t.hero.floatLive : t.hero.floatSim}</strong>
+              <span>{t.hero.floatNote}</span>
             </div>
           </div>
         </Reveal>

@@ -17,13 +17,19 @@ const en = {
   },
   strip: {
     simulated: 'Simulated market data',
+    simShort: 'Simulated',
+    live: 'Live prices',
+    liveShort: 'Live',
+    source: 'Source',
+    updated: 'Updated',
+    offline: 'Price feed offline — showing simulated data',
     concept: 'Design concept',
   },
   hero: {
     eyebrow: 'Multi-asset trading infrastructure',
     h1a: 'Trade global markets with',
     h1b: 'institutional-grade execution.',
-    sub: 'One desk for equities, FX, commodities, crypto and indices — with the same execution stack behind a first ticket or a millionth. Every figure on this page is a simulation built to show how the firm would look and move.',
+    sub: 'One desk for equities, FX, commodities, crypto and indices — with the same execution stack behind a first ticket or a millionth. Market prices are live from Yahoo Finance; the firm, its desks and every fill on this page are a concept.',
     cta1: 'Open a demo account',
     cta2: 'See the platform',
     note: 'Concept site · no live orders · no accounts created',
@@ -43,18 +49,22 @@ const en = {
       session: 'Session',
       badge: 'Simulated',
     },
+    floatLive: 'Prices: Yahoo Finance',
+    floatNote: 'Simulated fills — no venue contacted',
+    floatSim: 'Simulated prices',
   },
   assets: {
     eyebrow: 'Markets',
     h2: 'Five asset classes, one margin account.',
-    sub: 'Equities, FX, commodities, crypto and indices priced from a single book. Quotes below are generated locally for this concept and refresh every few seconds.',
+    sub: 'Equities, FX, commodities, crypto and indices priced from a single book. Quotes below are live from Yahoo Finance and refresh once a minute.',
     tabs: { equities: 'Equities', fx: 'FX', commodities: 'Commodities', crypto: 'Crypto', indices: 'Indices' },
     colSymbol: 'Instrument',
     colPrice: 'Last',
     colChange: '24h',
     colSpread: 'Spread',
     colTrend: 'Session trend',
-    note: 'Simulated quotes. No order can be placed from this page.',
+    note: 'Simulated quotes — the price feed is unreachable right now. No order can be placed from this page.',
+    noteLive: 'Live prices from Yahoo Finance, refreshed once a minute. No order can be placed from this page.',
   },
   platform: {
     eyebrow: 'The platform',
@@ -79,7 +89,10 @@ const en = {
     cols: { symbol: 'Symbol', side: 'Side', size: 'Size', entry: 'Entry', mark: 'Mark', pnl: 'P&L' },
     clear: 'Clear',
     tf: ['1m', '5m', '15m', '1H', '4H', '1D'],
-    note: 'Chart, depth and fills are generated in the browser for illustration.',
+    chartType: { label: 'Chart type', candles: 'Candles', line: 'Line' },
+    note: 'Simulated prices and fills — the live feed is unreachable right now.',
+    noteLive: 'Chart prices are live from Yahoo Finance; fills are simulated in the browser.',
+    chartSim: 'Chart: simulated fallback',
   },
   desk: {
     eyebrow: 'Global coverage',
@@ -181,7 +194,7 @@ const en = {
     riskTitle: 'Risk warning',
     risk: 'Trading leveraged products carries a high level of risk and can result in losses that exceed your deposit. The figures on this site are simulated examples. Nothing here is investment advice or a solicitation.',
     fiction: 'Kestrel Global Markets is a fictional company built as a design concept. Prices, offices, staff, licences, awards and policies shown anywhere on this site are examples, not real facts. No accounts, payments or orders exist.',
-    rights: 'Kestrel Global Markets (concept) — all market data simulated.',
+    rights: 'Kestrel Global Markets (concept) — live prices via Yahoo Finance, everything else fictional.',
     backTop: 'Back to top',
     demoTag: 'demo',
   },
@@ -202,13 +215,19 @@ const ar: typeof en = {
   },
   strip: {
     simulated: 'بيانات أسعار محاكاة',
+    simShort: 'محاكاة',
+    live: 'أسعار حقيقية',
+    liveShort: 'حقيقي',
+    source: 'المصدر',
+    updated: 'آخر تحديث',
+    offline: 'مصدر الأسعار متوقف — بنعرض بيانات محاكاة',
     concept: 'نموذج تصميم',
   },
   hero: {
     eyebrow: 'بنية تداول متعددة الأصول',
     h1a: 'تداول الأسواق العالمية',
     h1b: 'بتنفيذ بمستوى المؤسسات',
-    sub: 'مكتب واحد للأسهم والفوركس والسلع والكريبتو والمؤشرات، بنفس محرك التنفيذ لأول أمر أو للمليون. كل رقم في الصفحة دي محاكاة معمولة عشان توضّح شكل الشركة وحركتها.',
+    sub: 'مكتب واحد للأسهم والفوركس والسلع والكريبتو والمؤشرات، بنفس محرك التنفيذ لأول أمر أو للمليون. أسعار السوق حقيقية من Yahoo Finance، لكن الشركة ومكاتبها وكل تنفيذ في الصفحة نموذج توضيحي.',
     cta1: 'افتح حساب تجريبي',
     cta2: 'شوف المنصة',
     note: 'موقع نموذجي · مفيش أوامر حقيقية · مفيش حسابات بتتفتح',
@@ -228,18 +247,22 @@ const ar: typeof en = {
       session: 'الجلسة',
       badge: 'محاكاة',
     },
+    floatLive: 'أسعار من Yahoo Finance',
+    floatNote: 'التنفيذ محاكاة — مفيش أوامر حقيقية',
+    floatSim: 'أسعار محاكاة',
   },
   assets: {
     eyebrow: 'الأسواق',
     h2: 'خمس فئات أصول، حساب هامش واحد.',
-    sub: 'أسهم وفوركس وسلع وكريبتو ومؤشرات من دفتر واحد. الأسعار تحت مولّدة داخل الصفحة للنموذج ده وبتتحدّث كل كام ثانية.',
+    sub: 'أسهم وفوركس وسلع وكريبتو ومؤشرات من دفتر واحد. الأسعار تحت حقيقية من Yahoo Finance وبتتحدّث كل دقيقة.',
     tabs: { equities: 'الأسهم', fx: 'الفوركس', commodities: 'السلع', crypto: 'الكريبتو', indices: 'المؤشرات' },
     colSymbol: 'الأداة',
     colPrice: 'آخر سعر',
     colChange: '٢٤ ساعة',
     colSpread: 'الفرق',
     colTrend: 'حركة الجلسة',
-    note: 'أسعار محاكاة. مفيش أوامر ممكن تتنفذ من الصفحة دي.',
+    note: 'أسعار محاكاة — مصدر الأسعار مش متاح دلوقتي. مفيش أوامر ممكن تتنفذ من الصفحة دي.',
+    noteLive: 'أسعار حقيقية من Yahoo Finance بتتحدّث كل دقيقة. مفيش أوامر ممكن تتنفذ من الصفحة دي.',
   },
   platform: {
     eyebrow: 'المنصة',
@@ -264,7 +287,10 @@ const ar: typeof en = {
     cols: { symbol: 'الأداة', side: 'الاتجاه', size: 'الحجم', entry: 'الدخول', mark: 'السعر الحالي', pnl: 'الربح والخسارة' },
     clear: 'مسح',
     tf: ['١د', '٥د', '١٥د', 'س', '٤س', 'يوم'],
-    note: 'الشارت والعمق والتنفيذات مولّدة في المتصفح للتوضيح.',
+    chartType: { label: 'نوع الشارت', candles: 'شموع', line: 'خط' },
+    note: 'الأسعار والتنفيذ محاكاة — مصدر الأسعار مش متاح دلوقتي.',
+    noteLive: 'أسعار الشارت حقيقية من Yahoo Finance، والتنفيذ محاكاة في المتصفح.',
+    chartSim: 'الشارت: محاكاة (المصدر مش متاح)',
   },
   desk: {
     eyebrow: 'تغطية عالمية',
@@ -366,7 +392,7 @@ const ar: typeof en = {
     riskTitle: 'تحذير المخاطر',
     risk: 'تداول المنتجات ذات الرفع المالي عالي المخاطر وممكن يخسّرك أكتر من إيداعك. الأرقام في الموقع ده أمثلة محاكاة، ومفيش هنا نصيحة استثمارية أو دعوة للتعاقد.',
     fiction: 'كيستريل للأسواق العالمية شركة خيالية اتعملت كنموذج تصميم. الأسعار والمكاتب والفريق والتراخيص والجوائز والسياسات المعروضة أمثلة، مش حقائق. مفيش حسابات أو مدفوعات أو أوامر حقيقية.',
-    rights: 'كيستريل للأسواق العالمية (نموذج) — كل بيانات السوق محاكاة.',
+    rights: 'كيستريل للأسواق العالمية (نموذج) — الأسعار الحية عبر Yahoo Finance، والباقي خيالي.',
     backTop: 'لأعلى',
     demoTag: 'نموذج',
   },
@@ -379,6 +405,10 @@ const LangContext = createContext<Ctx>({ lang: 'en', t: en, setLang: () => {}, d
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLang] = useState<Lang>(() => {
+    if (typeof window !== 'undefined') {
+      const q = new URLSearchParams(window.location.search).get('lang')
+      if (q === 'ar' || q === 'en') return q
+    }
     const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('kestrel-lang') : null
     return saved === 'ar' ? 'ar' : 'en'
   })
@@ -402,8 +432,12 @@ export function useI18n() {
 
 export function useTheme() {
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    if (typeof window !== 'undefined') {
+      const q = new URLSearchParams(window.location.search).get('theme')
+      if (q === 'dark' || q === 'light') return q
+    }
     const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('kestrel-theme') : null
-    return saved === 'light' ? 'light' : 'dark'
+    return saved === 'dark' ? 'dark' : 'light'
   })
   useEffect(() => {
     document.documentElement.dataset.theme = theme
