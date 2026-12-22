@@ -5,7 +5,7 @@ A concept website for a global trading firm: multi-asset execution, a live termi
 **Kestrel is a fictional company.** Every price, figure, office, licence and policy on the site is a simulated example. Nothing is an offer, a solicitation or financial advice, and the site processes no money.
 
 - Live (GitHub Pages): https://rosie-builds.github.io/kestrel-markets/
-- Live (Vercel): https://kestrel-markets.vercel.app/
+- Live (Vercel): https://kestrel-markets-rust.vercel.app/
 - Stack: React 18 + Vite + TypeScript, plain CSS (no UI framework), PWA manifest
 - Language: English first, full Arabic toggle with RTL and the El Messiri typeface
 
