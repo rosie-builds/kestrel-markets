@@ -1360,3 +1360,4 @@ html[data-lang='ar'] .tick { line-height: 1.6; }
 html[data-lang='ar'] .ticker { height: 48px; min-height: 48px; }
 html[data-lang='ar'] .ticker-label { font-family: var(--font-sans); font-size: 11px; letter-spacing: 0; line-height: 48px; padding-block: 0; padding-inline: 18px 14px; }
 html[data-lang='ar'] .tick { line-height: 48px; font-size: 12px; }
+.stat-suffix { font-size: 20px; font-weight: 500; }

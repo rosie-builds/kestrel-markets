@@ -1,0 +1,12 @@
+import puppeteer from 'puppeteer-core'
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox', '--hide-scrollbars'] })
+const p = await b.newPage()
+await p.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 })
+await p.goto('https://kestrel-markets-rust.vercel.app/', { waitUntil: 'networkidle0', timeout: 60000 })
+await p.evaluate(() => document.fonts.ready)
+await sleep(2500)
+await p.screenshot({ path: 'shots/live-vercel.png' })
+const t = await p.title()
+console.log('title', t)
+await b.close()
